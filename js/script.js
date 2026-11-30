@@ -5,16 +5,6 @@ document.querySelector('#hamburger-menu').onclick = (e) => {
   e.preventDefault();
 };
 
-// Toggle class active untuk search form
-const searchForm = document.querySelector('.search-form');
-const searchBox = document.querySelector('#search-box');
-
-document.querySelector('#search-button').onclick = (e) => {
-  searchForm.classList.toggle('active');
-  searchBox.focus();
-  e.preventDefault();
-};
-
 // Toggle class active untuk shopping cart
 const shoppingCart = document.querySelector('.shopping-cart');
 document.querySelector('#shopping-cart-button').onclick = (e) => {
@@ -24,7 +14,6 @@ document.querySelector('#shopping-cart-button').onclick = (e) => {
 
 // Klik di luar elemen untuk menutup sidebar/search/cart
 const hm = document.querySelector('#hamburger-menu');
-const sb = document.querySelector('#search-button');
 const sc = document.querySelector('#shopping-cart-button');
 
 document.addEventListener('click', function (e) {
