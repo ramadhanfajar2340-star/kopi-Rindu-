@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kedai Kopi Rindu</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,300;0,400;0,700;1,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <!-- My Style -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <!-- Alpine.js -->
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+
+    <!-- App Script -->
+    <script src="src/app.js"></script>
+  </head>
+
+  <body>
+    <!-- Navbar start -->
+    <nav class="navbar" x-data>
+      <a href="#" class="navbar-logo">Kopi<span>Rindu</span>.</a>
+
+      <div class="navbar-nav">
+        <a href="#home">Home</a>
+        <a href="#about">Tentang Kami</a>
+        <a href="#menu">Menu</a>
+        <a href="#contact">Kontak</a>
+      </div>
+
+      <div class="navbar-extra">
+        <a href="#" id="search-button"><i data-feather="search"></i></a>
+        <a href="#" id="shopping-cart-button">
+          <i data-feather="shopping-cart"></i>
+          <span
+            class="quantity-badge"
+            x-show="$store.cart.quantity"
+            x-text="$store.cart.quantity"
+          ></span>
+        </a>
+        <a href="#" id="hamburger-menu"><i data-feather="menu"></i></a>
+      </div>
+
+      <!-- Search Form start -->
+      <div class="search-form">
+        <input type="search" id="search-box" placeholder="search here..." />
+        <label for="search-box"><i data-feather="search"></i></label>
+      </div>
+      <!-- Search Form end -->
+
+      <!-- Shopping Cart start -->
+      <div class="shopping-cart">
+        <template x-for="(item, index) in $store.cart.items" :key="item.id">
+          <div class="cart-item">
+            <img :src="`img/menu/${item.img}`" :alt="item.name" />
+            <div class="item-detail">
+              <h3 x-text="item.name"></h3>
+              <div class="item-price">
+                <span x-text="rupiah(item.price)"></span> &times;
+                <button
+                  type="button"
+                  class="remove"
+                  @click="$store.cart.remove(item.id)"
+                >
+                  &minus;
+                </button>
+                <span x-text="item.quantity"></span>
+                <button
+                  type="button"
+                  class="add"
+                  @click="$store.cart.add(item)"
+                >
+                  &plus;
+                </button>
+                &equals;
+                <span x-text="rupiah(item.total)"></span>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <h4 x-show="!$store.cart.items.length" style="margin-top: 2rem">
+          Keranjang Kosong
+        </h4>
+        <h4 x-show="$store.cart.items.length" style="margin-top: 1rem">
+          Total : <span x-text="rupiah($store.cart.total)"></span>
+        </h4>
+
+        <div class="form-container" x-show="$store.cart.items.length">
+          <form id="checkout-form" @submit.prevent="$store.cart.checkout()">
+            <h5>Customer Detail</h5>
+            <label for="name">
+              <span>Nama</span>
+              <input
+                type="text"
+                name="name"
+                id="name"
+                x-model="$store.cart.customer.name"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <label for="email">
+              <span>Email</span>
+              <input
+                type="email"
+                name="email"
+                id="email"
+                x-model="$store.cart.customer.email"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <label for="phone">
+              <span>No. HP</span>
+              <input
+                type="number"
+                name="phone"
+                id="phone"
+                x-model="$store.cart.customer.phone"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <h5 style="margin-top: 1.2rem">Metode Pembayaran</h5>
+            <div class="payment-options">
+              <label class="payment-option">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="qris"
+                  x-model="$store.cart.paymentMethod"
+                />
+                <span>QR All Payment (QRIS / E-Wallet / M-Banking)</span>
+              </label>
+
+              <label class="payment-option">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="cash"
+                  x-model="$store.cart.paymentMethod"
+                />
+                <span>Cash (Tunai di Kasir)</span>
+              </label>
+            </div>
+
+            <button
+              class="checkout-button"
+              :class="{ 'disabled': !$store.cart.isFormValid }"
+              type="submit"
+              id="checkout-button"
+              :disabled="!$store.cart.isFormValid"
+              x-text="$store.cart.paymentMethod === 'qris' ? 'Bayar QR All Payment' : 'Pesan Bayar Cash'"
+            ></button>
+          </form>
+        </div>
+      </div>
+      <!-- Shopping Cart end -->
+    </nav>
+    <!-- Navbar end -->
+
+    <!-- Hero Section start -->
+    <section class="hero" id="home">
+      <main class="content">
+        <h1>Mari Nikmati Secangkir <span>Kopi</span></h1>
+        <p></p>
+      </main>
+    </section>
+    <!-- Hero Section end -->
+
+    <!-- About Section start -->
+    <section id="about" class="about">
+      <h2><span>Tentang</span> Kami</h2>
+
+      <div class="row">
+        <div class="about-img">
+          <img src="img/menu/tentang-kami.jpg.jpg" alt="Tentang Kami" />
+        </div>
+        <div class="content">
+          <h3>Kenapa memilih kopi kami?</h3>
+          <p>
+            Karena rasanya membawa suasana lama. Hangatnya meningatkan pada
+            waktu waktu yang pernah kita lewati bersama.
+          </p>
+          <p>
+            Diseduh dari biji pilihan, dengan aroma hangat yang menenangkan.
+            Kopi Rindu menemani sore harimu, dan mengingatkanmu pada seseorang
+            yang pernah berarti.
+          </p>
+        </div>
+      </div>
+    </section>
+    <!-- About Section end -->
+
+    <!-- Menu Minuman Section start -->
+    <section id="menu" class="menu" x-data="menuData">
+      <h2><span>Menu</span> minuman</h2>
+      <p>Kopi enak itu simpel. Tinggal pilih, tinggal nikmati.</p>
+
+      <div class="row">
+        <template x-for="item in drinks" :key="item.id">
+          <div class="menu-card">
+            <img
+              :src="`img/menu/${item.img}`"
+              :alt="item.name"
+              class="menu-card-img"
+            />
+            <h3 class="menu-card-title" x-text="`- ${item.name} -`"></h3>
+            <p class="menu-card-price" x-text="rupiah(item.price)"></p>
+            <button
+              type="button"
+              class="add-to-cart-btn"
+              @click="$store.cart.add(item)"
+            >
+              + Tambah ke Keranjang
+            </button>
+          </div>
+        </template>
+      </div>
+    </section>
+    <!-- Menu Minuman Section end -->
+
+    <!-- Menu Makanan Section start -->
+    <section id="menu-makanan" class="menu" x-data="menuData">
+      <h2><span>Menu</span> makanan</h2>
+      <p>Teman santai yang pas untuk menemani kopimu.</p>
+
+      <div class="row">
+        <template x-for="item in foods" :key="item.id">
+          <div class="menu-card">
+            <img
+              :src="`img/menu/${item.img}`"
+              :alt="item.name"
+              class="menu-card-img"
+            />
+            <h3 class="menu-card-title" x-text="`- ${item.name} -`"></h3>
+            <p class="menu-card-price" x-text="rupiah(item.price)"></p>
+            <button
+              type="button"
+              class="add-to-cart-btn"
+              @click="$store.cart.add(item)"
+            >
+              + Tambah ke Keranjang
+            </button>
+          </div>
+        </template>
+      </div>
+    </section>
+    <!-- Menu Makanan Section end -->
+
+    <!-- Contact Section start -->
+    <section id="contact" class="contact">
+      <h2><span>Kontak</span> Kami</h2>
+      <p>
+        Hubungi kami untuk informasi lebih lanjut dan dapatkan pelayanan terbaik
+        dari kami
+      </p>
+
+      <div class="row">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126748.56347862248!2d106.1503!3d-6.1201!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0:0x0!2sKota%20Serang%2C%20Banten!5e0!3m2!1sid!2sid!4v1672475750000!5m2!1sid!2sid"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          class="map"
+        ></iframe>
+
+        <div class="contact-info">
+          <div class="info-group">
+            <i data-feather="user"></i>
+            <span>kopi Rindu</span>
+          </div>
+          <div class="info-group">
+            <i data-feather="mail"></i>
+            <span>Kopirindu@gmail.com</span>
+          </div>
+          <div class="info-group">
+            <i data-feather="phone"></i>
+            <span>083829965166</span>
+          </div>
+          <div class="info-group">
+            <i data-feather="map-pin"></i>
+            <span>Kota Serang, Banten</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Contact Section end -->
+
+    <!-- Footer start -->
+    <footer>
+      <div class="socials">
+        <a href="#"><i data-feather="instagram"></i></a>
+        <a href="#"><i data-feather="twitter"></i></a>
+        <a href="#"><i data-feather="facebook"></i></a>
+      </div>
+
+      <div class="links">
+        <a href="#home">Home</a>
+        <a href="#about">Tentang Kami</a>
+        <a href="#menu">Menu</a>
+        <a href="#contact">Kontak</a>
+      </div>
+
+      <div class="credit">
+        <p>Created by <a href="">Fajar Ramadhan</a>. | &copy; 2023.</p>
+      </div>
+    </footer>
+    <!-- Footer end -->
+
+    <!-- Modal Pembayaran QR All Payment start -->
+    <div
+      class="qr-modal"
+      x-data
+      x-show="$store.cart.showQrModal"
+      style="display: none"
+    >
+      <div class="qr-modal-container">
+        <button
+          type="button"
+          class="qr-close-btn"
+          @click="$store.cart.showQrModal = false"
+        >
+          &times;
+        </button>
+        <h3>QRIS All Payment</h3>
+        <p class="qr-merchant">Kedai Kopi Rindu</p>
+        <p class="qr-customer">
+          Pemesan: <strong x-text="$store.cart.customer.name"></strong>
+        </p>
+
+        <div class="qr-box">
+          <img :src="$store.cart.qrCodeUrl" alt="QR Code All Payment" />
+        </div>
+
+        <div class="qr-supported">
+          <span>GoPay</span> • <span>OVO</span> • <span>DANA</span> •
+          <span>ShopeePay</span> • <span>M-Banking</span>
+        </div>
+
+        <p class="qr-total">
+          Total Tagihan: <strong x-text="rupiah($store.cart.total)"></strong>
+        </p>
+        <p class="qr-note">
+          Scan QR di atas melalui aplikasi E-Wallet atau Mobile Banking apa
+          saja, lalu klik konfirmasi di bawah.
+        </p>
+
+        <button
+          type="button"
+          class="qr-confirm-btn"
+          @click="$store.cart.confirmPayment()"
+        >
+          Saya Sudah Bayar
+        </button>
+      </div>
+    </div>
+    <!-- Modal Pembayaran QR All Payment end -->
+
+    <!-- Modal Pembayaran Cash start -->
+    <div
+      class="qr-modal"
+      x-data
+      x-show="$store.cart.showCashModal"
+      style="display: none"
+    >
+      <div class="qr-modal-container">
+        <button
+          type="button"
+          class="qr-close-btn"
+          @click="$store.cart.showCashModal = false"
+        >
+          &times;
+        </button>
+        <h3>Pembayaran Tunai (Cash)</h3>
+        <p class="qr-merchant">Kedai Kopi Rindu</p>
+        <p class="qr-customer">
+          Pemesan: <strong x-text="$store.cart.customer.name"></strong>
+        </p>
+
+        <div class="cash-summary-box">
+          <p class="cash-order-id">
+            Kode Pesanan: <strong x-text="$store.cart.orderCode"></strong>
+          </p>
+          <p class="qr-total">
+            Total Bayar: <strong x-text="rupiah($store.cart.total)"></strong>
+          </p>
+        </div>
+
+        <p class="qr-note">
+          Silakan tunjukkan kode pesanan di atas kepada kasir dan lakukan
+          pembayaran tunai sebesar total tagihan.
+        </p>
+
+        <button
+          type="button"
+          class="qr-confirm-btn"
+          @click="$store.cart.confirmPayment()"
+        >
+          Konfirmasi Pesanan Cash
+        </button>
+      </div>
+    </div>
+    <!-- Modal Pembayaran Cash end -->
+
+    <!-- Feather Icons -->
+    <script>
+      feather.replace();
+    </script>
+
+    <!-- My Javascript -->
+    <script src="js/script.js"></script>
+  </body>
+</html>
